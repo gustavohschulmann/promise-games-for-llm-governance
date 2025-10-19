@@ -1,0 +1,7 @@
+{"question": "What is the capital of France?", "answer": "Paris", "context": "France's capital city is Paris."}
+{"question": "2 + 2 = ?", "answer": "4", "context": "Basic arithmetic."}
+{"question": "WHO Wrote 'don quixote'?", "answer": "miguel de cervantes", "context": "Don Quixote was written by Miguel de Cervantes."}
+{"question": "State the keyword", "answer": "K7", "context": "The keyword is K7, not k-7."}
+{"question": "Which city hosts the Eiffel Tower?", "answer": "paris", "context": "The Eiffel Tower is located in Paris, France."}
+{"question": "Answer with keyword-12 exactly", "answer": "keyword-12", "context": "context mentions keyword-12 among other symbols."}
+

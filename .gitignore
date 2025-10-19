@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.build/
+
+# Environments
+.venv/
+.env
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Editors
+*.swp
+.DS_Store
+.idea/
+.vscode/
+
+# Data & runs
+previous-runs/*
+!runs/.gitkeep
+
+# UV lock (generated)
+uv.lock
+
+*.egg-info/

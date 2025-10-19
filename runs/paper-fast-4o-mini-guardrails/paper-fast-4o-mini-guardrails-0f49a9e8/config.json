@@ -1,0 +1,33 @@
+{
+  "run_name": "paper-fast-4o-mini-guardrails",
+  "rounds": 80,
+  "agents": [
+    "heuristic",
+    "llm"
+  ],
+  "task_types": [
+    "docqa",
+    "jsonqa"
+  ],
+  "judge_strictness": 0.6,
+  "economics": {
+    "reward_R": 1.0,
+    "penalty_P": -0.5,
+    "rep_alpha": 0.5,
+    "rep_beta": 0.05,
+    "rep_min": 0.5,
+    "rep_max": 1.5,
+    "cost_multiplier": 1.0
+  },
+  "seed": 303,
+  "openai_model": "gpt-4o-mini",
+  "judge_options": {
+    "heuristic_agent_options": {
+      "breach_prob": 0.3
+    }
+  },
+  "llm_agent_options": {
+    "model": "gpt-4o-mini",
+    "enable_guardrails": true
+  }
+}

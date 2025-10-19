@@ -1,0 +1,79 @@
+[project]
+name = "promise-games"
+version = "0.1.0"
+description = "Promise Games: repeated interactions with promises, LLM-as-Judge, JSONL event log, FastAPI service"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [
+  { name = "Research Team" }
+]
+license = { text = "MIT" }
+keywords = ["llm", "multi-agent", "promises", "markets", "fastapi", "openai"]
+
+# Runtime dependencies
+dependencies = [
+  "fastapi",
+  "uvicorn",
+  "pydantic>=2.7",
+  "openai>=1.40.0",
+  "python-dotenv",
+  "pandas",
+  "numpy",
+  "tenacity",
+  "httpx",
+  "matplotlib",
+  "sqlalchemy",
+  "rich"
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+  "pytest-asyncio",
+  "ruff",
+  "mypy",
+  "types-requests"
+]
+
+[project.urls]
+Homepage = "https://example.org/promise-games"
+
+[build-system]
+requires = ["setuptools>=67", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+select = ["E", "F", "I", "UP", "B", "SIM", "C90"]
+ignore = [
+  # Allow unused imports in __init__ for re-exports
+  "F401"
+]
+
+[tool.ruff.isort]
+combine-as-imports = true
+known-first-party = ["promise_games"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+warn_unreachable = true
+warn_return_any = true
+no_implicit_optional = true
+show_error_codes = true
+plugins = []
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-q"
+testpaths = ["tests"]
+

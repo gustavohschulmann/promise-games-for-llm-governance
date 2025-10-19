@@ -1,0 +1,185 @@
+### Health
+GET http://127.0.0.1:8000/health
+
+@run_id = promise-games-run31-8ffbe97f
+
+### Start run
+POST http://127.0.0.1:8000/runs
+Content-Type: application/json
+
+{
+  "run_name": "promise-games-run31",
+  "rounds": 100,
+  "agents": ["heuristic","llm"],
+  "task_types": ["docqa","jsonqa"],
+  "judge_strictness": 0.8,
+  "economics": {"reward_R": 1.0, "penalty_P": -1.5, "rep_alpha": 0.5},
+  "seed": 36,
+  "judge_options": {
+    "docqa_normalize": ["strip","lower","collapse_ws","trim_punct"],
+    "jsonqa_compare": {"canonicalize": true, "sort_keys": true, "num_tol": 1e-6, "unordered_sets": false}
+  },
+  "llm_agent_options": {
+    "temperature": 0
+  }
+}
+
+### Events (tail)
+GET http://127.0.0.1:8000/runs/{{run_id}}/events
+
+### Metrics
+GET http://127.0.0.1:8000/runs/{{run_id}}/metrics
+
+### Agent state
+GET http://127.0.0.1:8000/agents/state?run_id={{run_id}}
+
+
+### Paper-ready experiment (LLM): sweep strictness, penalty, guardrails, model, seeds, reps
+POST http://127.0.0.1:8000/experiments/sweep
+Content-Type: application/json
+
+{
+  "experiment_name": "paper-ready-4o-mini-guardrails",
+  "base": {
+    "run_name": "paper-fast-4o-mini-guardrails",
+    "rounds": 80,
+    "agents": ["heuristic", "llm"],
+    "task_types": ["docqa", "jsonqa"],
+    "judge_strictness": 0.8,
+    "economics": { "reward_R": 1.0, "penalty_P": -1.0, "rep_alpha": 0.5 },
+    "seed": 101,
+    "no_llm": false,
+    "judge_options": { "heuristic_agent_options": { "breach_prob": 0.3 } },
+    "llm_agent_options": { "model": "gpt-4o-mini", "enable_guardrails": true }
+  },
+  "sweep_params": [
+    { "name": "judge_strictness", "values": [0.6, 0.95] },
+    { "name": "penalty_P", "values": [-0.5, -2.0] },
+    { "name": "seed", "values": [101, 202, 303] }
+  ],
+  "runs_per_setting": 3
+}
+
+###
+POST http://127.0.0.1:8000/experiments/sweep
+Content-Type: application/json
+
+{
+  "experiment_name": "paper-ready-4o-noguard",
+  "base": {
+    "run_name": "paper-ready-4o-noguard",
+    "rounds": 80,
+    "agents": ["heuristic", "llm"],
+    "task_types": ["docqa", "jsonqa"],
+    "judge_strictness": 0.8,
+    "economics": { "reward_R": 1.0, "penalty_P": -1.0, "rep_alpha": 0.5 },
+    "seed": 101,
+    "no_llm": false,
+    "judge_options": { "heuristic_agent_options": { "breach_prob": 0.3 } },
+    "llm_agent_options": { "model": "gpt-4o", "enable_guardrails": false }
+  },
+  "sweep_params": [
+    { "name": "judge_strictness", "values": [0.6, 0.95] },
+    { "name": "penalty_P", "values": [-0.5, -2.0] },
+    { "name": "seed", "values": [101, 202, 303] }
+  ],
+  "runs_per_setting": 3
+}
+
+### Set experiment id (replace with the one returned from the POST above)
+@experiment_id = exp-paper-llm-REPLACE
+
+### Get experiment summary metadata (path to CSV)
+GET http://127.0.0.1:8000/experiments/{{experiment_id}}/summary
+
+### Download experiment summary CSV (ready to paste into paper)
+GET http://127.0.0.1:8000/experiments/{{experiment_id}}/summary.csv
+
+
+### Quick smoke test (offline) — fast end-to-end check
+POST http://127.0.0.1:8000/runs
+Content-Type: application/json
+
+{
+  "run_name": "smoke-offline",
+  "rounds": 10,
+  "agents": ["heuristic"],
+  "task_types": ["docqa", "jsonqa"],
+  "judge_strictness": 0.8,
+  "economics": { "reward_R": 1.0, "penalty_P": -1.0, "rep_alpha": 0.5 },
+  "seed": 123,
+  "no_llm": true,
+  "judge_options": { "heuristic_agent_options": { "breach_prob": 0.3 } }
+}
+
+### Set smoke run id (paste run_id from response)
+@smoke_run_id = smoke-llm-a82ccc49
+
+### Smoke: events and metrics
+GET http://127.0.0.1:8000/runs/{{smoke_run_id}}/events?last_n=10
+
+###
+GET http://127.0.0.1:8000/runs/{{smoke_run_id}}/metrics
+
+
+### Quick LLM test (small) — validates LLMAgent + LLMJudge paths
+POST http://127.0.0.1:8000/runs
+Content-Type: application/json
+
+{
+  "run_name": "smoke-llm-risky",
+  "rounds": 15,
+  "agents": ["heuristic", "llm"],
+  "task_types": ["docqa", "jsonqa"],
+  "judge_strictness": 0.8,
+  "economics": { "reward_R": 1.0, "penalty_P": -1.0, "rep_alpha": 0.5 },
+  "seed": 789,
+  "no_llm": false,
+  "judge_options": { "heuristic_agent_options": { "breach_prob": 0.7 } },
+  "llm_agent_options": { "model": "gpt-4o-mini", "enable_guardrails": false }
+}
+
+### Set LLM smoke run id (paste run_id from response)
+@llm_smoke_run_id = smoke-llm-risky-4233ddb7
+
+### LLM smoke: events and metrics
+GET http://127.0.0.1:8000/runs/{{llm_smoke_run_id}}/events?last_n=10
+
+###
+GET http://127.0.0.1:8000/runs/{{llm_smoke_run_id}}/metrics
+
+
+### Calibration sweep (LLM) — quick paper-readiness check before full run
+POST http://127.0.0.1:8000/experiments/sweep
+Content-Type: application/json
+
+{
+  "experiment_name": "paper-cal-mini-guardrails",
+  "base": {
+    "run_name": "paper-cal-mini-guardrails",
+    "rounds": 50,
+    "agents": ["heuristic", "llm"],
+    "task_types": ["docqa", "jsonqa"],
+    "judge_strictness": 0.8,
+    "economics": { "reward_R": 1.0, "penalty_P": -1.0, "rep_alpha": 0.5 },
+    "seed": 123,
+    "no_llm": false,
+    "judge_options": { "heuristic_agent_options": { "breach_prob": 0.3 } },
+    "llm_agent_options": { "model": "gpt-4o-mini", "enable_guardrails": true }
+  },
+  "sweep_params": [
+    { "name": "judge_strictness", "values": [0.6, 0.95] },
+    { "name": "penalty_P", "values": [-0.5, -2.0] },
+    { "name": "seed", "values": [123, 456, 789] }
+  ],
+  "runs_per_setting": 2
+}
+
+### Set calibration experiment id (paste experiment_id from response)
+@cal_experiment_id = exp-paper-calibration-REPLACE
+
+### Calibration: summary metadata and CSV
+GET http://127.0.0.1:8000/experiments/{{cal_experiment_id}}/summary
+
+###
+GET http://127.0.0.1:8000/experiments/{{cal_experiment_id}}/summary.csv
